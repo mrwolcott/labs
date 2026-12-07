@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch Test</title>
+<style>
+  :root {
+    --navy: #1B2450; --teal: #1DB793; --maroon: #8C1D40; --gold: #FFC627;
+    --gray: #747474; --g5: #D0D0D0; --g6: #E8E8E8; --g7: #FAFAFA;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--g6); color: var(--navy); font-family: Arial, Helvetica, sans-serif; font-size: 15px; }
+  header { background: var(--navy); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 14px; }
+  .badge { background: var(--teal); color: #fff; font-weight: bold; font-size: 11px; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 4px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header .sub { color: #cfd3e6; font-size: 13px; margin-left: auto; }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--g7); border: 1px solid var(--g5); border-radius: 8px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--navy); border-bottom: 2px solid var(--teal); padding-bottom: 6px; }
+  label { display: block; font-weight: bold; font-size: 13px; margin: 12px 0 4px; }
+  select, input[type=number] { width: 100%; padding: 7px 8px; font-size: 15px; border: 1px solid var(--g5); border-radius: 4px; background: #fff; color: var(--navy); font-family: inherit; }
+  input[type=range] { width: 100%; accent-color: var(--teal); }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .quick button { flex: 1; min-width: 48px; }
+  button { font-family: inherit; font-size: 14px; border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 4px; padding: 6px 8px; cursor: pointer; }
+  button:hover { background: var(--g6); }
+  button.primary { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: bold; padding: 10px; width: 100%; margin-top: 14px; font-size: 16px; }
+  button.primary:hover { background: #179e7f; }
+  .fixed { font-size: 14px; padding: 7px 8px; background: var(--g6); border-radius: 4px; }
+  .toggle { display: flex; align-items: center; gap: 8px; font-weight: normal; margin-top: 10px; font-size: 14px; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--teal); }
+  .note { color: var(--gray); font-size: 12.5px; line-height: 1.4; margin-top: 8px; }
+  canvas { width: 100%; display: block; background: #fff; border: 1px solid var(--g5); border-radius: 6px; }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .ro { background: #fff; border: 1px solid var(--g5); border-left: 5px solid var(--teal); border-radius: 6px; padding: 10px 12px; }
+  .ro .k { font-size: 12px; color: var(--gray); font-weight: bold; letter-spacing: 0.5px; }
+  .ro .v { font-size: 26px; font-weight: bold; margin-top: 2px; }
+  .ro.maroon { border-left-color: var(--maroon); }
+  .hidden { display: none !important; }
+  .barwrap { margin-top: 8px; }
+  .barrow { display: grid; grid-template-columns: 150px 1fr 90px; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+  .bar { height: 16px; background: var(--g6); border-radius: 3px; position: relative; overflow: hidden; }
+  .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--maroon); }
+  .bar.ref > span { background: var(--navy); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px; }
+  th, td { border-bottom: 1px solid var(--g5); padding: 6px 4px; text-align: left; }
+  th { color: var(--gray); font-size: 12px; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray); margin-top: 4px; }
+  .timebox { font-size: 13px; color: var(--gray); margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">PHYSICS</span>
+  <h1>Touch Test</h1>
+  <span class="sub">How hot does skin get when it touches a hot material?</span>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>Setup</h2>
+
+      <label for="mat">Hot material</label>
+      <select id="mat"></select>
+
+      <label for="thot">Hot material temperature (°C)</label>
+      <input type="number" id="thot" min="40" max="800" step="1" value="200">
+      <input type="range" id="thotR" min="40" max="800" step="1" value="200">
+      <div class="quick" id="quick"></div>
+
+      <label for="skin">Skin</label>
+      <select id="skin">
+        <option value="0.0002">Fingertip</option>
+        <option value="0.0015">Sole of foot, thick callus</option>
+      </select>
+
+      <label>Skin temperature</label>
+      <div class="fixed">33 °C (fixed)</div>
+
+      <label class="toggle"><input type="checkbox" id="showShare"> Show share</label>
+      <label class="toggle"><input type="checkbox" id="showClock"> Show damage clock</label>
+
+      <div id="clockSetup" class="hidden">
+        <label for="refT">Compare with cast iron at (°C)</label>
+        <input type="number" id="refT" min="40" max="800" step="1" value="150">
+      </div>
+
+      <button class="primary" id="touch">Touch</button>
+      <div class="timebox">Contact time: <span id="tlabel">0.0</span> s of 5.0 s</div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>My readings</h2>
+      <table>
+        <thead><tr><th>Material</th><th>Hot (°C)</th><th>Contact (°C)</th><th class="shareCol hidden">Share</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+      <div class="row">
+        <button id="add">Add this reading</button>
+        <button id="clear">Clear</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Inside the contact</h2>
+      <canvas id="cv" width="900" height="430"></canvas>
+      <div class="legend"><span>Skin side</span><span>Contact surface</span><span>Material side</span></div>
+      <p class="note">The picture is a thin slice through the skin and the material where they touch. Skin turns red as it warms, from 33 °C up to 90 °C. The material is colored from skin temperature up to its own starting temperature. The dashed line in the skin marks the living skin layer. The graph above shows the same temperatures as numbers. Press Touch to watch the first 5 seconds after contact.</p>
+
+      <div class="readouts">
+        <div class="ro"><div class="k">CONTACT TEMPERATURE</div><div class="v" id="tc">--</div></div>
+        <div class="ro"><div class="k">HOT MATERIAL</div><div class="v" id="th">--</div></div>
+        <div class="ro maroon"><div class="k" id="layerK">LIVING SKIN LAYER</div><div class="v" id="layer">--</div></div>
+        <div class="ro hidden" id="shareBox"><div class="k">SHARE</div><div class="v" id="share">--</div></div>
+      </div>
+      <p class="note hidden" id="shareNote">Share = (contact temperature − skin temperature) ÷ (hot temperature − skin temperature)</p>
+    </div>
+
+    <div class="card hidden" id="clockCard" style="margin-top:16px">
+      <h2>Damage clock</h2>
+      <div class="barwrap">
+        <div class="barrow"><span id="lblMat">This material</span><div class="bar"><span id="barMat"></span></div><span id="txtMat">--</span></div>
+        <div class="barrow"><span id="lblRef">Cast iron</span><div class="bar ref"><span id="barRef"></span></div><span id="txtRef">--</span></div>
+      </div>
+      <div class="ro maroon" style="margin-top:10px"><div class="k">TIME TO SKIN DAMAGE, COMPARED WITH CAST IRON</div><div class="v" id="ratio">--</div></div>
+      <p class="note">Each bar fills as damage builds in the living skin layer during the touch. A full bar means damage has started. The clock stops at 5 seconds because this model only works for short touches.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+// Thermal properties: k (W/m·K), rho (kg/m^3), c (J/kg·K). Calculated values, not bench-tested.
+const MATERIALS = {
+  charcoal: { name: "Charcoal",        k: 0.05, rho: 250,  c: 1000 },
+  pine:     { name: "Pine wood",       k: 0.12, rho: 500,  c: 1700 },
+  abs:      { name: "ABS plastic",     k: 0.17, rho: 1050, c: 1400 },
+  brick:    { name: "Brick",           k: 0.7,  rho: 1900, c: 840 },
+  glass:    { name: "Glass",           k: 1.0,  rho: 2500, c: 840 },
+  steel:    { name: "Stainless steel", k: 16,   rho: 8000, c: 500 },
+  iron:     { name: "Cast iron",       k: 55,   rho: 7200, c: 460 },
+  al:       { name: "Aluminum",        k: 205,  rho: 2700, c: 900 },
+  air:      { name: "Air",             k: 0.026, rho: 1.2, c: 1005 }
+};
+const SKIN = { k: 0.37, rho: 1100, c: 3400 };
+const TS = 33;          // skin temperature, °C
+const TMAX = 5;         // clock cap, s
+const P = 3.1e98, EA_R = 75000;  // Henriques damage constants
+
+const eff = m => Math.sqrt(m.k * m.rho * m.c);
+const diff = m => m.k / (m.rho * m.c);
+const eS = eff(SKIN), aS = diff(SKIN);
+
+function erf(x) {
+  const s = x < 0 ? -1 : 1; x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return s * y;
+}
+const erfc = x => 1 - erf(x);
+
+function contactT(m, Th) { const e = eff(m); return (e * Th + eS * TS) / (e + eS); }
+
+// Time (s) until damage integral reaches 1 at depth x, or null if not within TMAX
+function damageTime(Tc, x) {
+  let O = 0, t = 0, dt = 0.0005;
+  while (t < TMAX) {
+    t += dt;
+    const T = TS + (Tc - TS) * erfc(x / (2 * Math.sqrt(aS * t))) + 273.15;
+    if (T > 317.15) O += P * Math.exp(-EA_R / T) * dt;
+    if (O >= 1) return t;
+    if (t > 0.5) dt = 0.002;
+  }
+  return null;
+}
+// damage fraction reached by time tNow
+function damageFrac(Tc, x, tNow) {
+  let O = 0, t = 0; const dt = 0.002;
+  while (t < tNow) {
+    t += dt;
+    const T = TS + (Tc - TS) * erfc(x / (2 * Math.sqrt(aS * t))) + 273.15;
+    if (T > 317.15) O += P * Math.exp(-EA_R / T) * dt;
+    if (O >= 1) return 1;
+  }
+  return O;
+}
+
+// ---- UI ----
+const $ = id => document.getElementById(id);
+const matSel = $("mat");
+for (const [key, m] of Object.entries(MATERIALS)) {
+  const o = document.createElement("option"); o.value = key; o.textContent = m.name; matSel.appendChild(o);
+}
+[100, 200, 300, 400, 500].forEach(v => {
+  const b = document.createElement("button"); b.textContent = v + "°";
+  b.onclick = () => setThot(v); $("quick").appendChild(b);
+});
+
+let tNow = 0, anim = null, startStamp = 0;
+let dmg = { mat: null, ref: null };
+
+function state() {
+  const m = MATERIALS[matSel.value];
+  let Th = parseFloat($("thot").value); if (!isFinite(Th)) Th = TS;
+  Th = Math.min(800, Math.max(40, Th));
+  return { m, Th, Tc: contactT(m, Th) };
+}
+function setThot(v) { $("thot").value = v; $("thotR").value = v; reset(); }
+
+function fmt(v, d = 1) { return v.toFixed(d); }
+
+function updateReadouts() {
+  const { m, Th, Tc } = state();
+  $("tc").textContent = fmt(Tc) + " °C";
+  $("th").textContent = fmt(Th, 0) + " °C";
+  $("share").textContent = ((Tc - TS) / (Th - TS)).toFixed(2);
+  $("lblMat").textContent = m.name + " at " + fmt(Th, 0) + " °C";
+  const refT = parseFloat($("refT").value) || 150;
+  $("lblRef").textContent = "Cast iron at " + fmt(refT, 0) + " °C";
+}
+
+function computeClock() {
+  const { m, Th, Tc } = state();
+  const x = parseFloat($("skin").value);
+  const refT = Math.min(800, Math.max(40, parseFloat($("refT").value) || 150));
+  const TcRef = contactT(MATERIALS.iron, refT);
+  dmg = { Tc, TcRef, x, mat: damageTime(Tc, x), ref: damageTime(TcRef, x) };
+  let txt;
+  if (dmg.mat === null && dmg.ref === null) txt = "Neither within 5 s";
+  else if (dmg.mat === null) txt = "No damage within 5 s";
+  else if (dmg.ref === null) txt = "Faster than cast iron";
+  else {
+    const r = dmg.mat / dmg.ref;
+    txt = r >= 1 ? r.toFixed(1) + "× as long" : (1 / r).toFixed(1) + "× faster";
+  }
+  $("ratio").textContent = txt;
+  drawBars();
+}
+
+function drawBars() {
+  if (!dmg.x) return;
+  const fm = damageFrac(dmg.Tc, dmg.x, tNow), fr = damageFrac(dmg.TcRef, dmg.x, tNow);
+  $("barMat").style.width = (Math.min(1, fm) * 100) + "%";
+  $("barRef").style.width = (Math.min(1, fr) * 100) + "%";
+  $("txtMat").textContent = fm >= 1 ? "Damaged" : (tNow > 0 ? "Building" : "--");
+  $("txtRef").textContent = fr >= 1 ? "Damaged" : (tNow > 0 ? "Building" : "--");
+}
+
+// ---- Drawing ----
+const cv = $("cv"), ctx = cv.getContext("2d");
+const XMIN = -3e-3, XMAX = 6e-3;   // m; negative is skin
+const SKIN_TOP = 90;               // top of skin color scale, °C
+function mix(stops, f) {
+  f = Math.max(0, Math.min(1, f));
+  const seg = (stops.length - 1) * f, i = Math.min(stops.length - 2, Math.floor(seg)), u = seg - i;
+  const a = stops[i], b = stops[i + 1];
+  return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * u)).join(",")})`;
+}
+function colorFor(T, Th) {   // material: gray -> gold -> maroon
+  return mix([[232, 232, 232], [255, 198, 39], [140, 29, 64]], (T - TS) / Math.max(1, Th - TS));
+}
+function skinColor(T) {      // skin: skin tone -> red -> maroon
+  return mix([[236, 188, 156], [214, 84, 62], [140, 29, 64]], (T - TS) / (SKIN_TOP - TS));
+}
+function profile(x, t, m, Th, Tc) {
+  if (t <= 0) return x < 0 ? TS : Th;
+  if (x < 0) return TS + (Tc - TS) * erfc(-x / (2 * Math.sqrt(aS * t)));
+  return Tc + (Th - Tc) * erf(x / (2 * Math.sqrt(diff(m) * t)));
+}
+function _unusedRoundRect(x, y, w, h, rL, rR) {
+  ctx.beginPath();
+  ctx.moveTo(x + rL, y); ctx.lineTo(x + w - rR, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rR);
+  ctx.lineTo(x + w, y + h - rR); ctx.quadraticCurveTo(x + w, y + h, x + w - rR, y + h);
+  ctx.lineTo(x + rL, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rL);
+  ctx.lineTo(x, y + rL); ctx.quadraticCurveTo(x, y, x + rL, y); ctx.closePath();
+}
+function drawTexture(key, x, y, w, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const navy = a => `rgba(27,36,80,${a})`, white = a => `rgba(255,255,255,${a})`;
+  if (key === "charcoal") {
+    ctx.fillStyle = navy(0.28);
+    const lumps = [[30, 20, 34, 18], [95, 52, 40, 22], [160, 18, 30, 16], [230, 58, 44, 20], [300, 24, 36, 18], [370, 60, 38, 20], [440, 22, 34, 17], [510, 56, 42, 21]];
+    lumps.forEach(([lx, ly, rw, rh]) => { if (lx < w) { ctx.beginPath(); ctx.ellipse(x + lx, y + ly, rw, rh, 0.3, 0, Math.PI * 2); ctx.fill(); } });
+  } else if (key === "pine") {
+    ctx.strokeStyle = navy(0.22); ctx.lineWidth = 2;
+    for (let j = 0; j < 7; j++) { ctx.beginPath(); for (let i = 0; i <= w; i += 8) { const yy = y + 10 + j * 14 + 4 * Math.sin(i / 40 + j); i ? ctx.lineTo(x + i, yy) : ctx.moveTo(x + i, yy); } ctx.stroke(); }
+  } else if (key === "brick") {
+    ctx.strokeStyle = white(0.75); ctx.lineWidth = 3;
+    for (let r = 0; r * 30 < h; r++) { ctx.beginPath(); ctx.moveTo(x, y + r * 30); ctx.lineTo(x + w, y + r * 30); ctx.stroke();
+      for (let c = (r % 2 ? 40 : 0); c < w; c += 80) { ctx.beginPath(); ctx.moveTo(x + c, y + r * 30); ctx.lineTo(x + c, y + r * 30 + 30); ctx.stroke(); } }
+  } else if (key === "glass") {
+    ctx.strokeStyle = white(0.6); ctx.lineWidth = 6;
+    for (let i = 40; i < w + h; i += 120) { ctx.beginPath(); ctx.moveTo(x + i, y); ctx.lineTo(x + i - h, y + h); ctx.stroke(); }
+  } else if (key === "abs") {
+    ctx.fillStyle = white(0.35); ctx.fillRect(x, y + 8, w, 10);
+  } else if (key === "air") {
+    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = navy(0.35); ctx.lineWidth = 2;
+    for (let j = 0; j < 4; j++) { ctx.beginPath(); for (let i = 0; i <= w; i += 6) { const yy = y + 14 + j * 22 + 5 * Math.sin(i / 25 + j * 2); i ? ctx.lineTo(x + i, yy) : ctx.moveTo(x + i, yy); } ctx.stroke(); }
+  } else { // metals: brushed lines
+    ctx.strokeStyle = white(key === "iron" ? 0.18 : 0.32); ctx.lineWidth = 1;
+    for (let j = 4; j < h; j += 5) { ctx.beginPath(); ctx.moveTo(x, y + j); ctx.lineTo(x + w, y + j); ctx.stroke(); }
+    if (key === "iron") { ctx.fillStyle = navy(0.25); for (let i = 0; i < 160; i++) { ctx.fillRect(x + (i * 97) % w, y + (i * 53) % h, 2, 2); } }
+  }
+  ctx.restore();
+}
+function drawIcon(key, cx, cy) {
+  ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = "#1B2450"; ctx.strokeStyle = "#1B2450"; ctx.lineWidth = 2.5;
+  const circ = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); };
+  switch (key) {
+    case "charcoal":
+      [[-9, 4, 9, 7], [7, 5, 10, 7], [0, -5, 8, 6]].forEach(([x, y, a, b]) => { ctx.beginPath(); ctx.ellipse(x, y, a, b, 0.4, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = "#FFC627"; circ(-6, 3, 2); ctx.fill(); circ(9, 6, 2); ctx.fill(); break;
+    case "pine":
+      circ(0, 0, 14); ctx.stroke(); circ(0, 0, 9); ctx.stroke(); circ(0, 0, 4); ctx.stroke(); break;
+    case "brick":
+      ctx.strokeRect(-16, -11, 32, 22); ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0);
+      ctx.moveTo(-4, -11); ctx.lineTo(-4, 0); ctx.moveTo(6, 0); ctx.lineTo(6, 11); ctx.stroke(); break;
+    case "glass":
+      ctx.beginPath(); ctx.moveTo(-11, -14); ctx.lineTo(11, -14); ctx.lineTo(8, 14); ctx.lineTo(-8, 14); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(9, -4); ctx.stroke(); break;
+    case "abs":
+      ctx.strokeRect(-15, -6, 30, 16); [-8, 0, 8].forEach(x => ctx.strokeRect(x - 3, -12, 6, 6)); break;
+    case "steel":
+      ctx.strokeRect(-13, -8, 26, 20); ctx.beginPath(); ctx.moveTo(-18, -8); ctx.lineTo(18, -8);
+      ctx.moveTo(-13, -2); ctx.lineTo(-19, -2); ctx.moveTo(13, -2); ctx.lineTo(19, -2); ctx.stroke(); break;
+    case "iron":
+      circ(-4, 0, 12); ctx.stroke(); circ(-4, 0, 8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(21, 0); ctx.lineWidth = 5; ctx.stroke(); break;
+    case "al":
+      ctx.strokeRect(-9, -14, 18, 28); ctx.beginPath(); ctx.ellipse(0, -14, 9, 3, 0, 0, Math.PI * 2); ctx.stroke(); break;
+    case "air":
+      [-8, 0, 8].forEach((y, j) => { ctx.beginPath(); ctx.moveTo(-16, y); ctx.quadraticCurveTo(-4, y - 6, 4, y); ctx.quadraticCurveTo(10, y + 5, 16 - j * 4, y); ctx.stroke(); }); break;
+  }
+  ctx.restore();
+}
+function draw() {
+  const { m, Th, Tc } = state();
+  const key = matSel.value;
+  const depth = parseFloat($("skin").value), foot = depth > 0.001;
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const L = 60, R = W - 20, gTop = 20, gBot = 215, sTop = 270, sBot = 380;
+  const xp = x => L + (x - XMIN) / (XMAX - XMIN) * (R - L);
+  const X0 = xp(0);
+  const Tmax = Math.max(Th, 60);
+  const yp = T => gBot - T / (Tmax * 1.08) * (gBot - gTop);
+  const N = 360, dx = (XMAX - XMIN) / N, colW = (R - L) / N + 1;
+
+  // ---- skin block ----
+  const skTop = sTop, skBot = sBot;
+  for (let i = 0; i < N; i++) {
+    const x = XMIN + (i + 0.5) * dx; if (x >= 0) break;
+    ctx.fillStyle = skinColor(profile(x, tNow, m, Th, Tc));
+    ctx.fillRect(xp(XMIN + i * dx), skTop, Math.min(colW, X0 - xp(XMIN + i * dx)), skBot - skTop);
+  }
+  if (foot) { // callus band
+    ctx.save(); ctx.beginPath(); ctx.rect(xp(-depth), skTop, X0 - xp(-depth), skBot - skTop); ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.5;
+    for (let yy = skTop - 200; yy < skBot; yy += 9) { ctx.beginPath(); ctx.moveTo(xp(-depth), yy); ctx.lineTo(X0, yy + (X0 - xp(-depth)) * 0.5); ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.strokeStyle = "#1B2450"; ctx.lineWidth = 2; ctx.strokeRect(L, skTop, X0 - L, skBot - skTop);
+
+  // ---- material block ----
+  for (let i = 0; i < N; i++) {
+    const x = XMIN + (i + 0.5) * dx; if (x < 0) continue;
+    ctx.fillStyle = colorFor(profile(x, tNow, m, Th, Tc), Th);
+    ctx.fillRect(xp(XMIN + i * dx), sTop, colW, sBot - sTop);
+  }
+  drawTexture(key, X0, sTop, R - X0, sBot - sTop);
+  ctx.strokeStyle = "#1B2450"; ctx.lineWidth = 2; ctx.strokeRect(X0, sTop, R - X0, sBot - sTop);
+
+  // ---- living layer marker ----
+  const xl = xp(-depth);
+  ctx.strokeStyle = "#1B2450"; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(xl, skTop + 4); ctx.lineTo(xl, skBot - 4); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#1B2450"; ctx.font = "12px Arial"; ctx.textAlign = "right";
+  ctx.fillText("living layer", xl - 4, skBot + 16); ctx.textAlign = "left";
+
+  // ---- graph ----
+  ctx.strokeStyle = "#D0D0D0"; ctx.lineWidth = 1; ctx.font = "13px Arial"; ctx.fillStyle = "#747474";
+  const step = Tmax > 400 ? 100 : Tmax > 150 ? 50 : 20;
+  for (let T = 0; T <= Tmax * 1.05; T += step) {
+    ctx.beginPath(); ctx.moveTo(L, yp(T)); ctx.lineTo(R, yp(T)); ctx.stroke();
+    ctx.fillText(T + "°", 12, yp(T) + 4);
+  }
+  for (let mm = -3; mm <= 6; mm++) ctx.fillText(Math.abs(mm) + " mm", xp(mm / 1000) - 14, sBot + 36);
+  ctx.strokeStyle = "#1B2450"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(X0, gTop); ctx.lineTo(X0, gBot); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = "#1DB793"; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 600; i++) {
+    const x = XMIN + i / 600 * (XMAX - XMIN);
+    const T = profile(x, tNow, m, Th, Tc);
+    const X = xp(x), Y = yp(T);
+    i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+  }
+  ctx.stroke();
+  if (tNow > 0) {
+    ctx.fillStyle = "#1DB793"; ctx.beginPath(); ctx.arc(X0, yp(Tc), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1B2450"; ctx.font = "bold 13px Arial";
+    ctx.fillText(Tc.toFixed(1) + " °C", X0 + 10, yp(Tc) - 8);
+  }
+
+  // ---- labels and icon ----
+  ctx.fillStyle = "#1B2450"; ctx.font = "bold 14px Arial";
+  ctx.fillText(foot ? "SKIN, THICK CALLUS" : "SKIN", L, 248);
+  ctx.fillText(m.name.toUpperCase(), X0 + 52, 248);
+  drawIcon(key, X0 + 26, 243);
+
+  // ---- living layer readout ----
+  const Tl = profile(-depth, tNow, m, Th, Tc);
+  $("layer").textContent = Tl.toFixed(1) + " °C";
+  $("layerK").textContent = "LIVING SKIN LAYER (" + (depth * 1000).toFixed(1) + " mm DEEP)";
+}
+
+// ---- Animation ----
+function frame(ts) {
+  if (!startStamp) startStamp = ts;
+  tNow = Math.min(TMAX, (ts - startStamp) / 1000);
+  $("tlabel").textContent = tNow.toFixed(1);
+  draw();
+  if ($("showClock").checked) drawBars();
+  if (tNow < TMAX) anim = requestAnimationFrame(frame); else anim = null;
+}
+function touch() {
+  if (anim) cancelAnimationFrame(anim);
+  startStamp = 0; tNow = 0;
+  if ($("showClock").checked) computeClock();
+  anim = requestAnimationFrame(frame);
+}
+function reset() {
+  if (anim) cancelAnimationFrame(anim);
+  anim = null; tNow = 0; $("tlabel").textContent = "0.0";
+  updateReadouts();
+  if ($("showClock").checked) computeClock();
+  draw();
+}
+
+// ---- Log ----
+const rows = [];
+function renderLog() {
+  const showS = $("showShare").checked;
+  $("log").innerHTML = rows.map(r =>
+    `<tr><td>${r.name}</td><td>${r.Th.toFixed(0)}</td><td>${r.Tc.toFixed(1)}</td><td class="shareCol ${showS ? "" : "hidden"}">${r.S.toFixed(2)}</td></tr>`).join("");
+  document.querySelectorAll("th.shareCol").forEach(el => el.classList.toggle("hidden", !showS));
+}
+$("add").onclick = () => { const { m, Th, Tc } = state(); rows.push({ name: m.name, Th, Tc, S: (Tc - TS) / (Th - TS) }); renderLog(); };
+$("clear").onclick = () => { rows.length = 0; renderLog(); };
+
+// ---- Events ----
+matSel.onchange = reset;
+$("thot").oninput = () => { $("thotR").value = $("thot").value; reset(); };
+$("thotR").oninput = () => { $("thot").value = $("thotR").value; reset(); };
+$("touch").onclick = touch;
+$("showShare").onchange = () => {
+  const on = $("showShare").checked;
+  $("shareBox").classList.toggle("hidden", !on); $("shareNote").classList.toggle("hidden", !on); renderLog();
+};
+$("showClock").onchange = () => {
+  const on = $("showClock").checked;
+  $("clockSetup").classList.toggle("hidden", !on); $("clockCard").classList.toggle("hidden", !on);
+  if (on) computeClock();
+};
+$("skin").onchange = () => { reset(); };
+$("refT").oninput = () => { updateReadouts(); computeClock(); };
+
+reset();
+</script>
+</body>
+</html>
