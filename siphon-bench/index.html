@@ -635,13 +635,13 @@ function renderTape(){
   let wob=0; if(S.flowing&&S.look!=='apex'){wob=0.04*Math.sin(performance.now()/180);}
   const apparent=level+wob+0.35*S.eye;
   const PXcm=52, mid=150; const y=cm=>mid-(cm-apparent)*PXcm;
-  svg.appendChild(el('rect',{x:30,y:0,width:60,height:300,fill:'#fff6c9'}));
+  svg.appendChild(el('rect',{x:30,y:0,width:62,height:300,fill:'#fff6c9'}));
   const lo=Math.floor((apparent-3)*10), hi=Math.ceil((apparent+3)*10);
   for(let m=lo;m<=hi;m++){
     if(m<0) continue; const cm=m/10, yy=y(cm); if(yy<0||yy>300) continue;
     const len=m%10===0?26:(m%5===0?17:10);
-    svg.appendChild(el('line',{x1:30,y1:yy,x2:30+len,y2:yy,stroke:'#191919','stroke-width':m%10===0?1.6:0.8}));
-    if(m%10===0) svg.appendChild(el('text',{x:86,y:yy+4,'font-size':11,fill:'#191919','text-anchor':'end','font-weight':'bold'},String(cm)));
+    svg.appendChild(el('line',{x1:92-len,y1:yy,x2:92,y2:yy,stroke:'#191919','stroke-width':m%10===0?1.6:0.8}));
+    if(m%10===0) svg.appendChild(el('text',{x:34,y:yy+4,'font-size':11,fill:'#191919','text-anchor':'start','font-weight':'bold'},String(cm)));
   }
   if(S.look==='apex'){
     const dd=`M92,${mid+30} Q92,${mid} 120,${mid} Q148,${mid} 148,${mid+30}`;
@@ -651,7 +651,6 @@ function renderTape(){
     svg.appendChild(el('rect',{x:92,y:mid,width:58,height:150,fill:'var(--water)',opacity:0.8}));
     svg.appendChild(el('path',{d:`M92,${mid} Q96,${mid-4} 100,${mid-1} L142,${mid-1} Q146,${mid-4} 150,${mid}`,fill:'none',stroke:'var(--waterdeep)','stroke-width':1.5}));
   }
-  svg.appendChild(el('line',{x1:0,y1:mid,x2:92,y2:mid,stroke:'#8C1D40','stroke-width':0.7,'stroke-dasharray':'3 3'}));
   document.getElementById('lookStatus').textContent='Looking at the '+what+'.';
 }
 
