@@ -129,7 +129,7 @@
   <div class="card">
     <h2>The bench</h2>
     <svg class="scene" id="sceneB" viewBox="0 0 360 330"></svg>
-    <p class="legend">Drag the jug over a bowl and hold to pour. Drag the receiver bowl over the source and hold to pour it back; drag either bowl to the sink to empty it. Drag books and the stool from the shelf under the source bowl, or drag them back off. Drag the tube to the sink to fill it, then onto the bowls to put the ends in. Drag the top of the tube to hang it higher or lower. To take the tube out, drag either leg away from the bowls, or drag it straight to the sink to fill it again. Tap the clamp to open or close it. Tap the scale's zero pad to zero it, or its platform to wake it. Tap a water surface or the top of the tube to look at it against the tape.</p>
+    <p class="legend">Drag the jug over a bowl and hold to pour. Drag the receiver bowl over the source and hold to pour it back; drag either bowl to the sink to empty it. Drag books and the stool from the shelf under the source bowl, or drag them back off. Drag the tube to the sink to fill it, then onto the bowls to put the ends in. Drag the top of the tube to hang it higher or lower. To take the tube out, drag either leg away from the bowls, or drag it straight to the sink to fill it again. Tap the clamp to open or close it. Tap the scale's zero pad to zero it, or its platform to wake it. Tap a water surface or the top of the tube to look at it against the tape. Slide the red slider up or down the tape to stretch a sight line across the bench.</p>
     <div class="status" id="bStatus"></div>
     <button class="ghost" id="resetB">Start the bench over</button>
     <div class="next">Part B and Part C both run on this bench. The tube starts out lying beside the bowls; fill it in the sink before it goes in. For Part C, leave the bowls where they are and drag the top of the tube to hang it. Your lab document has the steps for each trial; the scale and stopwatch are on the scene, with the stopwatch controls and the tape window next to it. When Series 2 is done, open the Part D tab.</div>
@@ -217,6 +217,7 @@ function siphonStep(dh_cm, tube, trial, Kextra, dt){ // returns mL moved from th
 
 /* ===================== State ===================== */
 const S={
+  sight:15,   // height of the movable sight line, cm above the floor
   tube:null,
   srcV:0, recV:0, boardPool:0, floorPool:0,
   books:[], stool:false, stoolH:30, platformH:3.5, boardMass:420, bowlMass:300, bookRng:null,
@@ -456,6 +457,12 @@ function renderSceneB(){
   flushFront();
   // hook: a screw-in cup hook holding the top of the tube
   if(hookOn){const a=ASSETS.hook,k=1.05,hy=y(S.hook);svg.appendChild(el('use',{href:'#a_hook',transform:`translate(${215+a.h*k*0.5-1.5},${hy-a.w*k*0.86+3}) rotate(90) scale(${k})`}));}
+  // sight line: the student slides it along the tape and lines it up by eye; it never snaps to anything
+  {const ys=y(Math.max(0,Math.min(topCm,S.sight)));
+   svg.appendChild(el('line',{x1:tx-7,y1:ys,x2:396,y2:ys,stroke:'#8C1D40','stroke-width':0.7,'stroke-dasharray':'4 3',opacity:0.85}));
+   svg.appendChild(el('rect',{x:tx-10,y:ys-4.5,width:20,height:9,rx:2.5,fill:'#8C1D40','fill-opacity':0.12,stroke:'#8C1D40','stroke-width':1.3}));
+   svg.appendChild(el('path',{d:`M${tx-12.5},${ys-2.5} v5 M${tx+12.5},${ys-2.5} v5`,fill:'none',stroke:'#8C1D40','stroke-width':1.6,'stroke-linecap':'round'}));
+   hit(hitsB,'sight',0,ys-11,tx+16,22,{pri:true});}
   // stopwatch readout in the corner, so time and scale are in one view
   svg.appendChild(el('rect',{x:300,y:6,width:92,height:22,rx:4,fill:'#DDE6D5',stroke:'#556','stroke-width':2}));
   svg.appendChild(el('text',{x:388,y:22,'font-size':13,'font-family':'Courier New, monospace','font-weight':'bold',fill:'#1a2a1a','text-anchor':'end'},swText()));
@@ -490,7 +497,7 @@ function wireSceneB(){
   const svg=document.getElementById('sceneB');
   svg.addEventListener('pointerdown',e=>{
     e.preventDefault(); const p=pointFromEvent(svg,e); let h=findHit(hitsB,p.x,p.y);
-    if((!h||(h.id!=='clamp'&&h.id!=='apex'&&h.id!=='zero'))&&nearPlacedTube(p.x,p.y)) h={id:'tubeLeg'};
+    if((!h||(h.id!=='clamp'&&h.id!=='apex'&&h.id!=='zero'&&h.id!=='sight'))&&nearPlacedTube(p.x,p.y)) h={id:'tubeLeg'};
     if(!h) return;
     svg.setPointerCapture(e.pointerId); document.body.classList.add('dragging');
     const d={id:h.id,px:p.x,py:p.y,sx:p.x,sy:p.y,moved:false};
@@ -498,6 +505,7 @@ function wireSceneB(){
     else if(h.id==='shelfStool') d.type='stool'; else if(h.id==='stackStool'){d.type='stool';d.fromStack=true;}
     else if(h.id==='tube') d.type='tube'; else if(h.id==='tubeLeg'){d.type='tube';d.fromPlaced=true;d.wasPrimed=S.primed;d.wasClamped=S.clamped;S.placed=false;S.clamped=true;S.hook=0;} else if(h.id==='apex'){d.type='apex';d.y=apexH();}
     else if(h.id==='recBowl'||h.id==='recWater') d.type='recBowl'; else if(h.id==='srcBowl'||h.id==='srcWater') d.type='srcBowl';
+    else if(h.id==='sight'){d.type='sight';d.off=(geomB.FLOOR-p.y)/geomB.PX-S.sight;}
     else d.type='tap';
     S.drag=d;
   });
@@ -505,6 +513,7 @@ function wireSceneB(){
     const d=S.drag; if(!d) return; const p=pointFromEvent(svg,e);
     if(Math.hypot(p.x-d.sx,p.y-d.sy)>4) d.moved=true;
     d.px=p.x; d.py=p.y;
+    if(d.type==='sight'){S.sight=Math.max(0,Math.min(geomB.topCm,(geomB.FLOOR-p.y)/geomB.PX-d.off));return;}
     if(d.type==='apex'){const sk=hitsB.find(h=>h.id==='sink');d.overSink=!!(sk&&p.x<sk.x+sk.w+30&&p.y<sk.y+sk.h+30);}
     if(d.type==='apex' && d.moved && !d.overSink){S.hook=Math.max(0,Math.min(geomB.topCm-4,(geomB.FLOOR-p.y)/geomB.PX));}
     // pouring while held over a bowl
