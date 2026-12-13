@@ -41,6 +41,7 @@
     #bench:not([hidden]){display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:12px; align-items:start;}
     #bench > *{grid-column:2; margin:0;}
     #bench > #sceneCard{grid-column:1; grid-row:1 / span 6;}
+    #infoCard .legend{margin-top:0;}
   }
 </style>
 </head>
@@ -69,10 +70,7 @@
   <div class="card" id="sceneCard">
     <h2>The table</h2>
     <svg class="scene" id="scene" viewBox="0 0 400 446"></svg>
-    <p class="legend">Drag a marble or a target onto the scale to weigh it, and back to the shelf. Drag a target onto the table to set it at the tape line, and drag it back there after each trial. Tap a target sitting on the tape line to turn it around. Drag the tape marker along the ramp to set the release point, and tap it to read its height. Drag a marble onto the ramp and let go to release it from the marker. Tap a target after it slides to read its position on the ruler. A marble stuck in the putty comes off when you drag it. Tap the scale's zero pad to zero it.</p>
     <div class="status" id="status"></div>
-    <button class="ghost" id="resetBtn">Start the bench over</button>
-    <div class="next">Your lab document has the steps and the order of the parts. Each target on the shelf already has a putty pad on one face. After a bounce, the striker rolls back and comes to rest beside the bottom of the ramp, out of the way, so it cannot strike the target a second time.</div>
   </div>
 
   <div class="card readwin" id="readwin">
@@ -87,6 +85,13 @@
         <button class="ghost" id="readClose">Close the close-up</button>
       </div>
     </div>
+  </div>
+
+  <div class="card" id="infoCard">
+    <h2>Using this bench</h2>
+    <p class="legend">Drag a marble or a target onto the scale to weigh it, and back to the shelf. Drag a target onto the table to set it at the tape line, and drag it back there after each trial. Tap a target sitting on the tape line to turn it around. Drag the tape marker along the ramp to set the release point, and tap it to read its height. Drag a marble onto the ramp and let go to release it from the marker. Tap a target after it slides to read its position on the ruler. A marble stuck in the putty comes off when you drag it. Tap the scale's zero pad to zero it.</p>
+    <button class="ghost" id="resetBtn">Start the bench over</button>
+    <div class="next">Your lab document has the steps and the order of the parts. Each target on the shelf already has a putty pad on one face. After a bounce, the striker rolls back and comes to rest beside the bottom of the ramp, out of the way, so it cannot strike the target a second time.</div>
   </div>
 </div>
 </div>
@@ -294,16 +299,21 @@ function render(dt){
   hit('rampZone',topX-10,topY-20,RAMP_FOOT-topX+20,TABLE_Y-topY+20,{low:true});
   // release marker and the vertical ruler held at it
   const mx=rampX(S.marker), my=rampY(S.marker);
-  svg.appendChild(el('rect',{x:mx-10,y:TABLE_Y-S.marker*K-1,width:4,height:S.marker*K+1,fill:'#fff6c9',stroke:'#b9a55a','stroke-width':0.5,opacity:0.9}));
-  for(let c=0;c<=S.marker+2&&c<=RAMP_TOP_H;c+=5){const yy=TABLE_Y-c*K;if(yy<my-6)break;svg.appendChild(el('line',{x1:mx-10,y1:yy,x2:mx-7,y2:yy,stroke:'#191919','stroke-width':0.5}));}
+  {const rx=mx-20, rw=14, rtop=Math.min(my-6,TABLE_Y-8);
+  svg.appendChild(el('rect',{x:rx,y:rtop,width:rw,height:TABLE_Y-rtop,fill:'#fff6c9',stroke:'#b9a55a','stroke-width':0.5,opacity:0.95}));
+  for(let c=1;c<=RAMP_TOP_H+2;c++){const yy=TABLE_Y-c*K;if(yy<rtop+1)break;
+    svg.appendChild(el('line',{x1:rx+rw-(c%5===0?5:2.5),y1:yy,x2:rx+rw,y2:yy,stroke:'#191919','stroke-width':c%5===0?0.6:0.4}));
+    if(c%5===0&&yy>rtop+4)svg.appendChild(el('text',{x:rx+rw-6,y:yy+2.1,'font-size':6,'font-weight':'bold',fill:'#191919','text-anchor':'end'},String(c)));}
+  svg.appendChild(el('text',{x:rx+2,y:TABLE_Y-2.5,'font-size':5.5,fill:'#747474','text-anchor':'start'},'cm'));}
   svg.appendChild(el('path',{d:`M${mx-5},${my-7} L${mx+9},${my+3} L${mx+6},${my+8} L${mx-8},${my-2} Z`,fill:'#f7d76b',stroke:'#a8892a','stroke-width':0.8}));
   hit('marker',mx-14,my-14,30,28,{pri:true});
   // tape line and ruler
   svg.appendChild(el('rect',{x:TAPE_X-1.2,y:TABLE_Y-2,width:2.4,height:4,fill:'#e9d48b'}));
-  label(svg,TAPE_X,TABLE_Y+22,'tape line');
-  svg.appendChild(el('rect',{x:TAPE_X,y:TABLE_Y+1,width:xOfMm(RULER_MM)-TAPE_X,height:6,fill:'#fff6c9',stroke:'#b9a55a','stroke-width':0.5}));
-  for(let mm=0;mm<=RULER_MM;mm+=10){svg.appendChild(el('line',{x1:xOfMm(mm),y1:TABLE_Y+1,x2:xOfMm(mm),y2:TABLE_Y+(mm%50===0?6:3.5),stroke:'#191919','stroke-width':0.5}));}
-  label(svg,xOfMm(150),TABLE_Y+30,'ruler, laid along the table');
+  label(svg,TAPE_X-4,TABLE_Y+22,'tape line','end');
+  svg.appendChild(el('rect',{x:TAPE_X,y:TABLE_Y+1,width:xOfMm(RULER_MM)-TAPE_X+8,height:13,fill:'#fff6c9',stroke:'#b9a55a','stroke-width':0.5}));
+  for(let mm=0;mm<=RULER_MM;mm+=10){svg.appendChild(el('line',{x1:xOfMm(mm),y1:TABLE_Y+1,x2:xOfMm(mm),y2:TABLE_Y+(mm%50===0?5.5:3.2),stroke:'#191919','stroke-width':mm%50===0?0.6:0.4}));
+    if(mm%50===0)svg.appendChild(el('text',{x:xOfMm(mm)+(mm===0?1.2:0),y:TABLE_Y+12,'font-size':6,'font-weight':'bold',fill:'#191919','text-anchor':mm===0?'start':'middle'},String(mm)));}
+  label(svg,xOfMm(150),TABLE_Y+32,'ruler in mm, laid along the table');
   hit('tableZone',RAMP_FOOT+12,TABLE_Y-70,400-RAMP_FOOT-12,80,{low:true});
   // target on the table
   const t=onTable();
