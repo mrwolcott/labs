@@ -51,6 +51,7 @@
     .pane.grid > *{grid-column:2; margin:0;}
     .pane.grid > .sceneCard{grid-column:1; grid-row:1 / span 8;}
     .lcd{font-size:30px;}
+    #infoMix .legend{margin-top:0;}
   }
 </style>
 </head>
@@ -87,9 +88,6 @@
       <h2>The counter</h2>
       <svg class="scene" id="sceneMix" viewBox="0 82 400 168"></svg>
       <div class="status" id="statusMix"></div>
-      <p class="legend">Drag the pitcher over a jar and hold to pour; the longer you hold, the faster it pours. Dip the tablespoon into the salt or the sugar to take a level spoonful, then let go over a jar to add it, or back over the package to put it back. Move the empty spoon around inside a jar to stir. Drag a jar over the sink and hold to pour some off, or let go over the sink to empty it. Tap a jar to look closely at its markings.</p>
-      <button class="ghost" id="resetMix">Start the bench over</button>
-      <div class="next">These two jars are the same jars that sit on the shelf in Part 1, and they keep whatever you put in them when you switch tabs.<br><button class="ghost" data-goto="p1">Go to Part 1</button></div>
     </div>
     <div class="card lookcard" id="lookMix">
       <h2 id="lookMixTitle">Looking closely</h2>
@@ -98,6 +96,12 @@
       <input type="range" id="eyeMix" min="-3" max="3" value="0" step="0.1" aria-label="Eye position">
       <div class="muted">Centered is level with the surface. Slide up to look from above, down to look from below.</div>
       <button class="ghost" data-close="mix">Put it down</button>
+    </div>
+    <div class="card" id="infoMix">
+      <h2>Using this bench</h2>
+      <p class="legend">Drag the pitcher over a jar and hold to pour; the longer you hold, the faster it pours. Dip the tablespoon into the salt or the sugar to take a level spoonful, then let go over a jar to add it, or back over the package to put it back. Move the empty spoon around inside a jar to stir. Drag a jar over the sink and hold to pour some off, or let go over the sink to empty it. Tap a jar to look closely at its markings.</p>
+      <button class="ghost" id="resetMix">Start the bench over</button>
+      <div class="next">These two jars are the same jars that sit on the shelf in Part 1, and they keep whatever you put in them when you switch tabs.<br><button class="ghost" data-goto="p1">Go to Part 1</button></div>
     </div>
   </section>
 
