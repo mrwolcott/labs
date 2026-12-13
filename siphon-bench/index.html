@@ -56,9 +56,12 @@
   @media (min-width: 900px){
     .wrap{max-width:1180px; padding:16px 20px 60px 20px;}
     header.bench p{max-width:860px;}
-    #pane-tube .card, #pane-parta .card, #pane-partd .card{max-width:860px;}
+    #pane-tube .card, #pane-partd .card{max-width:860px;}
     #pkgs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
     #pkgs .pkg{margin-bottom:0;}
+    #pane-parta.on{display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:12px; align-items:start;}
+    #pane-parta > *{margin:0;}
+    #infoA .legend{margin-top:0;}
     #pane-partbc.on{display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:12px; align-items:start;}
     #pane-partbc > *{grid-column:2; margin:0;}
     #pane-partbc > .card:first-child{grid-column:1; grid-row:1 / span 6;}
@@ -111,8 +114,12 @@
     <h2>Two bowls on the floor</h2>
     <p class="muted">Both wide bowls sit side by side on the same flat surface. The bowls are 20 cm across and 8 cm deep.</p>
     <svg class="scene" id="sceneA" viewBox="0 0 360 230"></svg>
-    <p class="legend">Drag the jug over a bowl and hold to pour. Drag a bowl to the sink to empty it. Drag the dry tube onto the bowls to put one end in each and let go; drag it back off to take it out.</p>
     <div class="status" id="aStatus"></div>
+  </div>
+
+  <div class="card" id="infoA">
+    <h2>Using this bench</h2>
+    <p class="legend">Drag the jug over a bowl and hold to pour. Drag a bowl to the sink to empty it. Drag the dry tube onto the bowls to put one end in each and let go; drag it back off to take it out.</p>
     <button class="ghost" id="resetA">Start Part A over</button>
     <div class="next">There is no sink step for filling the tube in Part A; the tube goes in dry. When you have written down and screenshotted what you saw, open the Parts B and C tab. The bowls there are a separate pair on the bench, so what you poured here does not carry over.<br><button class="ghost" data-goto="partbc">Go to Parts B and C</button></div>
   </div>
@@ -383,6 +390,7 @@ function renderSceneB(){
   const tx=14;
   svg.appendChild(el('rect',{x:tx-7,y:y(topCm),width:14,height:topCm*PX,fill:'#fff6c9',stroke:'#747474','stroke-width':1}));
   for(let c=0;c<=topCm;c++){const len=c%10===0?10:(c%5===0?7:4);svg.appendChild(el('line',{x1:tx-7,y1:y(c),x2:tx-7+len,y2:y(c),stroke:'#191919','stroke-width':c%10===0?1.2:0.6}));if(c%10===0&&c>0)svg.appendChild(el('text',{x:tx+9,y:y(c)+3,'font-size':7,fill:'#191919'},String(c)));}
+  svg.appendChild(el('text',{x:tx-7,y:FLOOR+11,'font-size':7,fill:'#747474','text-anchor':'start'},'tape, cm'));
   // sink
   drawSink(svg,32,6); hit(hitsB,'sink',32,0,50,36);
   // shelf at right: books and stool
@@ -651,7 +659,9 @@ function renderTape(){
     svg.appendChild(el('rect',{x:92,y:mid,width:58,height:150,fill:'var(--water)',opacity:0.8}));
     svg.appendChild(el('path',{d:`M92,${mid} Q96,${mid-4} 100,${mid-1} L142,${mid-1} Q146,${mid-4} 150,${mid}`,fill:'none',stroke:'var(--waterdeep)','stroke-width':1.5}));
   }
-  document.getElementById('lookStatus').textContent='Looking at the '+what+'.';
+  svg.appendChild(el('rect',{x:0,y:285,width:150,height:15,fill:'#fafafa',opacity:0.94}));
+  svg.appendChild(el('text',{x:75,y:296,'font-size':9,fill:'#747474','text-anchor':'middle'},'cm above the floor'));
+  document.getElementById('lookStatus').textContent='Looking at the '+what+', on a tape marked in centimeters.';
 }
 
 /* ===================== Render ===================== */
