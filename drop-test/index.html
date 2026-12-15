@@ -109,6 +109,7 @@
 
     <div class="card">
       <h2>My readings</h2>
+      <p class="note" id="readingFor"></p>
       <label for="inT">Soak time (s)</label>
       <input type="number" id="inT" min="0" step="1">
       <div class="row" style="margin-top:0">
@@ -456,7 +457,10 @@ function mixBath(ion) {
   if (S.bowl.bath) { flash('status', 'This bowl already has a bath mixed in it. Empty it in the sink to start a new one.'); return; }
   const C = parseFloat($('conc').value);
   S.bowl.bath = { ion, C };
-  flash('status', `Stirred enough ${ion === 'na' ? 'sodium' : ion === 'ca' ? 'calcium' : 'magnesium'} chloride into 500 mL of water to make a ${concLabel(C)} bath.`);
+  // A bead left from an earlier bath would lend its label to the next reading, so clear it
+  const oldBead = S.board || (S.spoonLoad && S.spoonLoad.bead);
+  if (oldBead) { S.board = null; S.spoonLoad = null; look.bead = null; look.ret = null; renderLook(); }
+  flash('status', `Stirred enough ${ion === 'na' ? 'sodium' : ion === 'ca' ? 'calcium' : 'magnesium'} chloride into 500 mL of water to make a ${concLabel(C)} bath.` + (oldBead ? ' Cleared the bead from the last bath.' : ''));
 }
 function dropBead(x) {
   const ob = bowlGeom(BOWL.x, COUNTER);
@@ -524,6 +528,7 @@ function loop(now) {
   // clouds thin out and vanish after about a minute of bath time
   S.bowl.beads = S.bowl.beads.filter(b => !(b.shape === 'cloud' && simT - b.born > 120));
   render(now);
+  showReadingBath();
   requestAnimationFrame(loop);
 }
 
@@ -588,6 +593,10 @@ function currentBath() {
   if (S.board) return { ion: S.board.bead.ion, C: S.board.bead.C };
   if (S.bowl.bath) return S.bowl.bath;
   return null;
+}
+function showReadingBath() {   // tells students which bath the next reading will be saved under
+  const b = currentBath(), t = b ? `This reading will be saved as: ${NAMES[b.ion]}, ${concLabel(b.C)}` : 'Mix a bath to start a reading.';
+  if ($('readingFor').textContent !== t) $('readingFor').textContent = t;
 }
 $('add').onclick = () => {
   const bath = currentBath();
@@ -688,7 +697,7 @@ const zc = $('zoom'), zg = zc.getContext('2d');
 const ZW = 900, ZH = 380, NPOCK = 7, TOPY = 120, BOTY = 260;
 let Z = null, zIon = 'ca', zLast = 0, zStarted = false;
 const ZION = {
-  na: { label: 'Na⁺', charge: '+', r: 11, col: '#9aa5b5', shell: 4, shellHold: 0.3 },
+  na: { label: 'Na⁺', charge: '+', r: 11, col: '#9aa5b5', shell: 6, shellHold: 0.3 },
   ca: { label: 'Ca²⁺', charge: '2+', r: 15, col: '#1DB793', shell: 6, shellHold: 0.3 },
   mg: { label: 'Mg²⁺', charge: '2+', r: 10, col: '#8C1D40', shell: 6, shellHold: 1.0 }
 };
@@ -757,8 +766,8 @@ function zoomDraw() {
   for (const top of [true, false]) {
     g.strokeStyle = '#1B2450'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath();
     for (let x = 0; x <= ZW; x += 6) { const y = chainY(top, x); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
-    for (let i = 0; i < NPOCK; i++) for (const off of [-16, 16]) {
-      const x = pocketX(i) + off, y = chainY(top, x) + (top ? 13 : -13);
+    for (let i = 0; i < NPOCK; i++) {   // one charge per chain at each pocket, so a 2+ ion balances two
+      const x = pocketX(i), y = chainY(top, x) + (top ? 13 : -13);
       g.fillStyle = '#ffffff'; g.strokeStyle = '#1B2450'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); g.stroke();
       g.fillStyle = '#1B2450'; g.font = 'bold 13px Arial'; g.textAlign = 'center'; g.fillText('−', x, y + 4.5);
     }
@@ -768,7 +777,7 @@ function zoomDraw() {
   for (let i = 0; i < NPOCK; i++) if (Z.seat[i]) {
     links++; const o = Z.seat[i];
     g.strokeStyle = '#1DB793'; g.lineWidth = 2; g.setLineDash([4, 3]);
-    for (const top of [true, false]) for (const off of [-16, 16]) { const x = pocketX(i) + off, y = chainY(top, x) + (top ? 13 : -13); g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(x, y); g.stroke(); }
+    for (const top of [true, false]) { const x = pocketX(i), y = chainY(top, x) + (top ? 13 : -13); g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(x, y); g.stroke(); }
     g.setLineDash([]);
   }
   // ions
